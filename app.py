@@ -325,7 +325,7 @@ with tab3:
     st.subheader("Session Diagnosis Log")
     if st.session_state.diagnosis_history:
         hist_df = pd.DataFrame(st.session_state.diagnosis_history).drop(columns=["id"])
-        st.dataframe(hist_df, use_column_width=True)
+        st.dataframe(hist_df)
         st.download_button(
             "Download CSV Report",
             hist_df.to_csv(index=False).encode("utf-8"),
