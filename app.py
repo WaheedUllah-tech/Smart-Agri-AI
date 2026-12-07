@@ -236,7 +236,7 @@ with tab1:
             try:
                 raw_img = Image.open(image_source)
                 processed_img = ImageOps.exif_transpose(raw_img).convert("RGB")
-                st.image(processed_img, caption="Verified Leaf Image", use_container_width=True)
+                st.image(processed_img, caption="Verified Leaf Image", use_column_width=True)
             except Exception as e:
                 st.error(f"Error reading image: {e}")
 
@@ -325,7 +325,7 @@ with tab3:
     st.subheader("Session Diagnosis Log")
     if st.session_state.diagnosis_history:
         hist_df = pd.DataFrame(st.session_state.diagnosis_history).drop(columns=["id"])
-        st.dataframe(hist_df, use_container_width=True)
+        st.dataframe(hist_df, use_column_width=True)
         st.download_button(
             "Download CSV Report",
             hist_df.to_csv(index=False).encode("utf-8"),
