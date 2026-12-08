@@ -82,6 +82,12 @@ def load_ai_assets():
 if "diagnosis_history" not in st.session_state:
     st.session_state.diagnosis_history = []
 
+if "uploader_key" not in st.session_state:
+    st.session_state.uploader_key = 0
+
+if "last_image_hash" not in st.session_state:
+    st.session_state.last_image_hash = None
+
 
 DISEASE_ADVISORY = {
     "healthy": {
@@ -516,16 +522,28 @@ with tab1:
         input_mode = st.radio("Capture Method:", ["Upload Leaf Photo", "Live Camera"], horizontal=True)
         image_source = None
         if input_mode == "Upload Leaf Photo":
-            image_source = st.file_uploader("Upload leaf image (JPG, PNG, WEBP)", type=["jpg", "jpeg", "png", "webp"])
+            image_source = st.file_uploader("Upload leaf image (JPG, PNG, WEBP)", type=["jpg", "jpeg", "png", "webp"], key=f"file_uploader_{st.session_state.uploader_key}")
         else:
-            image_source = st.camera_input("Take a photo of the leaf")
+            image_source = st.camera_input("Take a photo of the leaf", key=f"camera_input_{st.session_state.uploader_key}")
 
         processed_img = None
+        current_image_hash = None
         if image_source is not None:
             try:
                 raw_img = Image.open(image_source)
                 processed_img = ImageOps.exif_transpose(raw_img).convert("RGB")
                 st.image(processed_img, caption="Verified Leaf Image", use_column_width=True)
+
+                # Compute image hash for duplicate detection
+                import hashlib
+                img_bytes = raw_img.tobytes()
+                current_image_hash = hashlib.md5(img_bytes).hexdigest()
+
+                # Clear / Scan New Leaf button
+                if st.button("🧹 Clear Image / Scan New Leaf", type="secondary", use_container_width=False):
+                    st.session_state.uploader_key += 1
+                    st.session_state.last_image_hash = None
+                    st.rerun()
             except Exception as e:
                 st.error(f"Error reading image: {e}")
 
@@ -636,17 +654,20 @@ with tab1:
                     )
 
                     record_key = f"{plant_name}_{condition_name}_{round(top_conf, 2)}"
-                    if not st.session_state.diagnosis_history or st.session_state.diagnosis_history[-1]["id"] != record_key:
-                        st.session_state.diagnosis_history.append(
-                            {
-                                "id": record_key,
-                                "Time": datetime.now().strftime("%H:%M:%S"),
-                                "Plant": plant_name,
-                                "Condition": condition_name,
-                                "Confidence (%)": round(top_conf, 2),
-                                "Severity": treatment_info["severity"],
-                            }
-                        )
+                    # Only log to history if this is a new image (not a widget rerun)
+                    if current_image_hash and current_image_hash != st.session_state.last_image_hash:
+                        st.session_state.last_image_hash = current_image_hash
+                        if not st.session_state.diagnosis_history or st.session_state.diagnosis_history[-1]["id"] != record_key:
+                            st.session_state.diagnosis_history.append(
+                                {
+                                    "id": record_key,
+                                    "Time": datetime.now().strftime("%H:%M:%S"),
+                                    "Plant": plant_name,
+                                    "Condition": condition_name,
+                                    "Confidence (%)": round(top_conf, 2),
+                                    "Severity": treatment_info["severity"],
+                                }
+                            )
             except Exception as err:
                 st.error(f"Prediction Error: {err}")
         else:
