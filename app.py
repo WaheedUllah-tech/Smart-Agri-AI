@@ -278,6 +278,24 @@ def get_detailed_treatment(disease_label: str) -> dict:
 
 
 def analyze_environment(temp: float, humidity: int, soil_moisture: int, soil_ph: float) -> tuple[int, list]:
+    # Safe numeric coercion with defaults
+    try:
+        temp = float(temp)
+    except (ValueError, TypeError):
+        temp = 25.0
+    try:
+        humidity = float(humidity)
+    except (ValueError, TypeError):
+        humidity = 60.0
+    try:
+        moisture = float(soil_moisture)
+    except (ValueError, TypeError):
+        moisture = 45.0
+    try:
+        soil_ph = float(soil_ph)
+    except (ValueError, TypeError):
+        soil_ph = 6.5
+
     alerts = []
     risk_score = 10
 
@@ -313,10 +331,10 @@ def analyze_environment(temp: float, humidity: int, soil_moisture: int, soil_ph:
             )
         )
 
-    if soil_moisture < 30:
+    if moisture < 30:
         risk_score += 15
         alerts.append(("warning", "💧 Low Soil Moisture (<30%): Crop water stress detected. Activate drip irrigation immediately."))
-    elif soil_moisture > 78:
+    elif moisture > 78:
         risk_score += 20
         alerts.append(("error", "🌊 Waterlogging / Root Rot Risk (>78%): Excess soil moisture suffocates roots. Stop irrigation and improve drainage."))
     else:
