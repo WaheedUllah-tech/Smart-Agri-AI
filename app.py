@@ -803,7 +803,13 @@ with tab1:
         if image_source is not None:
             try:
                 raw_img = Image.open(image_source)
-                processed_img = ImageOps.exif_transpose(raw_img).convert("RGB")
+                # Try to fix orientation, but if there's an error, just use the image as is
+                try:
+                    processed_img = ImageOps.exif_transpose(raw_img)
+                except Exception:
+                    # If exif_transpose fails, use raw_img without orientation correction
+                    processed_img = raw_img
+                processed_img = processed_img.convert("RGB")
                 st.image(processed_img, caption="Verified Leaf Image", width="stretch")
 
                 # Compute image hash for duplicate detection
