@@ -248,11 +248,283 @@ DISEASE_ADVISORY = {
             "Apply preventive sulfur at first sign of cool, humid weather",
         ],
     },
+    "wheat_rust": {
+        "category": "Wheat Rust (Yellow/Brown/Black Rust)",
+        "chemical_formula": "Propiconazole 25% EC / Tebuconazole 25% EC / Triadimefon 25% WP",
+        "active_ingredient": "Propiconazole / Tebuconazole / Triadimefon (Triazole group, systemic)",
+        "dosage_per_liter": "Propiconazole: 0.5 - 1.0 ml  |  Tebuconazole: 0.5 - 1.0 ml  |  Triadimefon: 0.5 - 1.0 g",
+        "dosage_per_20l_tank": "Propiconazole: 10 - 20 ml  |  Tebuconazole: 10 - 20 ml  |  Triadimefon: 10 - 20 g",
+        "water_per_kanal_liters": 12.5,
+        "water_per_acre_liters": 100.0,
+        "spray_sequence": [
+            "Step 1: Remove and destroy all rust-infected wheat leaves and alternate host weeds (barberry for stem rust)",
+            "Step 2: Prepare systemic triazole fungicide - Propiconazole 25% EC (1 ml/L) OR Tebuconazole 25% EC (1 ml/L) OR Triadimefon 25% WP (1 g/L)",
+            "Step 3: Spray both leaf surfaces to full coverage - systemic action protects new growth and provides curative effect",
+            "Step 4: Apply during early morning (6-9 AM) on dry foliage; avoid spraying before rain",
+            "Step 5: Repeat at 14-21 day intervals; alternate with different FRAC group (e.g., strobilurins) after 2 applications to prevent resistance",
+            "Step 6: Add non-ionic surfactant/spreader-sticker for better rainfastness and leaf coverage",
+        ],
+        "spray_interval_days": 14,
+        "best_spray_time": "Early Morning (6-9 AM), dry conditions, no rain forecast for 6h",
+        "organic_alternative": "Wettable Sulfur (3 g/L) + Neem oil (5 ml/L) applied preventively at early rust detection",
+        "prevention_rules": [
+            "Plant rust-resistant wheat varieties (consult local agri extension for current resistant cultivars)",
+            "Avoid excessive nitrogen fertilizer - promotes lush growth susceptible to rust",
+            "Ensure good field drainage and avoid waterlogging",
+            "Rotate wheat with non-host crops (legumes, canola) to break disease cycle",
+            "Monitor weather - cool (15-22°C) humid conditions favor rust epidemics",
+            "Remove volunteer wheat and grassy weeds that serve as green bridges",
+        ],
+    },
+    "wheat_blight": {
+        "category": "Wheat Blast / Fusarium Head Blight / Leaf Blight",
+        "chemical_formula": "Tebuconazole 25% EC / Prothioconazole 25% EC / Metconazole 5% EW",
+        "active_ingredient": "Tebuconazole / Prothioconazole / Metconazole (DMI/Triazole fungicides)",
+        "dosage_per_liter": "Tebuconazole: 1.0 ml  |  Prothioconazole: 0.5 - 1.0 ml  |  Metconazole: 1.0 - 1.5 ml",
+        "dosage_per_20l_tank": "Tebuconazole: 20 ml  |  Prothioconazole: 10 - 20 ml  |  Metconazole: 20 - 30 ml",
+        "water_per_kanal_liters": 12.5,
+        "water_per_acre_liters": 100.0,
+        "spray_sequence": [
+            "Step 1: For Fusarium Head Blight - apply at early flowering (Zadoks GS 60-65) when anthers are visible",
+            "Step 2: For Wheat Blast - apply at first sign of bleached heads or neck infection; do NOT delay",
+            "Step 3: Prepare triazole fungicide - Tebuconazole 25% EC (1 ml/L) OR Prothioconazole 25% EC (1 ml/L) OR Metconazole 5% EW (1.5 ml/L)",
+            "Step 4: Use nozzles that ensure good head coverage (twin-flat fan or angled nozzles); spray both sides of heads",
+            "Step 5: Apply in early morning (6-8 AM) or late evening; avoid high temperatures (>30°C) during application",
+            "Step 6: Single well-timed application at flowering is critical; repeat only if disease pressure remains high after 14 days",
+        ],
+        "spray_interval_days": 14,
+        "best_spray_time": "Early Morning (6-8 AM) at flowering stage, low wind",
+        "organic_alternative": "Bacillus subtilis (2 g/L) or Trichoderma spp. bio-fungicides applied at booting stage; silicate-based plant strengtheners",
+        "prevention_rules": [
+            "Use certified disease-free seed treated with fungicide seed dressing",
+            "Rotate with non-cereal crops for 2+ years; avoid wheat after maize (Fusarium host)",
+            "Avoid excessive irrigation during flowering - reduces humidity at head level",
+            "Select FHB-resistant wheat varieties (moderate resistance available)",
+            "Plow under crop residue to reduce inoculum; avoid minimum tillage in high-risk areas",
+            "Monitor DON (vomitoxin) levels in grain - FHB produces mycotoxins harmful to livestock/humans",
+        ],
+    },
+    "wheat_mildew": {
+        "category": "Wheat Powdery Mildew",
+        "chemical_formula": "Sulfur 80% WP / Triadimefon 25% WP / Tebuconazole 25% EC",
+        "active_ingredient": "Sulfur (contact) / Triadimefon / Tebuconazole (systemic triazoles)",
+        "dosage_per_liter": "Sulfur: 2.5 - 3.0 g  |  Triadimefon: 0.5 - 1.0 g  |  Tebuconazole: 0.5 - 1.0 ml",
+        "dosage_per_20l_tank": "Sulfur: 50 - 60 g  |  Triadimefon: 10 - 20 g  |  Tebuconazole: 10 - 20 ml",
+        "water_per_kanal_liters": 12.5,
+        "water_per_acre_liters": 100.0,
+        "spray_sequence": [
+            "Step 1: Scout fields early - mildew appears as white powdery patches on lower leaves first",
+            "Step 2: Prepare mixture - Sulfur 80% WP (3 g/L) for organic/early stage OR Triadimefon 25% WP (1 g/L) OR Tebuconazole 25% EC (1 ml/L) for systemic control",
+            "Step 3: Spray thoroughly covering lower canopy where mildew starts; ensure both leaf surfaces",
+            "Step 4: Apply in early morning (6-9 AM) on dry leaves; avoid sulfur if temperature >30°C (phytotoxicity risk)",
+            "Step 5: Repeat at 14-day intervals; alternate sulfur and triazoles to manage resistance",
+            "Step 6: For dense stands, increase water volume to 150-200 L/acre for penetration",
+        ],
+        "spray_interval_days": 14,
+        "best_spray_time": "Early Morning (6-9 AM), dry foliage, temperature <30°C for sulfur",
+        "organic_alternative": "Potassium bicarbonate (5 g/L) + Neem oil (3 ml/L) + liquid soap (1 ml/L); Bacillus subtilis bio-fungicide",
+        "prevention_rules": [
+            "Plant mildew-resistant wheat varieties",
+            "Avoid excessive nitrogen - dense canopy increases humidity and mildew risk",
+            "Ensure good air circulation through proper seeding rate and row spacing",
+            "Control volunteer wheat and grassy weeds that harbor mildew",
+            "Early sowing can escape peak mildew pressure in some regions",
+        ],
+    },
+    "okra_diseased": {
+        "category": "Okra Leaf Disease (Fungal/Bacterial Complex)",
+        "chemical_formula": "Copper Oxychloride 50% WP / Mancozeb 75% WP / Carbendazim 50% WP",
+        "active_ingredient": "Copper Oxychloride (bactericide/fungicide) / Mancozeb (protectant) / Carbendazim (systemic benzimidazole)",
+        "dosage_per_liter": "Copper Oxychloride: 2.5 - 3.0 g  |  Mancozeb: 2.0 - 2.5 g  |  Carbendazim: 0.5 - 1.0 g",
+        "dosage_per_20l_tank": "Copper Oxychloride: 50 - 60 g  |  Mancozeb: 40 - 50 g  |  Carbendazim: 10 - 20 g",
+        "water_per_kanal_liters": 12.5,
+        "water_per_acre_liters": 100.0,
+        "spray_sequence": [
+            "Step 1: Remove and destroy severely infected leaves; sanitize tools with 10% bleach between plants",
+            "Step 2: For bacterial leaf spot dominance - use Copper Oxychloride 50% WP (3 g/L); for fungal dominance - use Mancozeb 75% WP (2.5 g/L) OR Carbendazim 50% WP (1 g/L)",
+            "Step 3: Spray both upper and lower leaf surfaces to runoff; cover entire plant including stems",
+            "Step 4: Apply in early morning (6-9 AM) during dry weather window (no rain for 24h)",
+            "Step 5: Repeat every 7-10 days; alternate Copper and Mancozeb/Carbendazim to prevent resistance",
+            "Step 6: Stop applications 7-10 days before harvest (check label for PHI)",
+        ],
+        "spray_interval_days": 7,
+        "best_spray_time": "Early Morning (6-9 AM), no rain forecast for 24h",
+        "organic_alternative": "Copper soap (2 ml/L) + Neem oil (5 ml/L) + Bacillus subtilis (2 g/L); weekly applications",
+        "prevention_rules": [
+            "Use disease-free seeds; treat seeds with hot water (52°C for 30 min) or fungicide",
+            "Practice 2-3 year crop rotation with non-mallow family crops",
+            "Avoid overhead irrigation - use drip or furrow irrigation only",
+            "Space plants 30-45 cm apart for good air circulation",
+            "Remove and destroy crop debris after harvest",
+            "Control weeds that host okra pathogens (wild mallow, cotton volunteers)",
+        ],
+    },
+    "okra_healthy": {
+        "category": "Healthy Okra",
+        "chemical_formula": None,
+        "active_ingredient": None,
+        "dosage_per_liter": "0 g / 0 ml",
+        "dosage_per_20l_tank": "0 g / 0 ml",
+        "water_per_kanal_liters": 12.5,
+        "water_per_acre_liters": 100.0,
+        "spray_sequence": [
+            "No spray required - okra plant is healthy",
+            "Continue routine monitoring for early disease detection",
+            "Maintain balanced nutrition (NPK) and proper watering schedule",
+            "Apply preventive neem cake or compost at planting for soil health",
+        ],
+        "spray_interval_days": 0,
+        "best_spray_time": "N/A",
+        "organic_alternative": "Neem cake, compost tea, balanced organic fertilizer, Trichoderma soil application",
+        "prevention_rules": [
+            "Weekly leaf inspection for early detection of spots, mildew, or viruses",
+            "Maintain plant spacing (30-45 cm) for airflow and sunlight penetration",
+            "Morning-only watering at root zone - avoid wetting foliage",
+            "Crop rotation every season with non-mallow crops",
+            "Use yellow sticky traps for whitefly/aphid monitoring (virus vectors)",
+        ],
+    },
+    "cucurbit_downy_mildew": {
+        "category": "Cucurbit Downy Mildew",
+        "chemical_formula": "Mancozeb 75% WP / Cymoxanil 8% + Mancozeb 64% WP / Fluopicolide 4.4% + Propamocarb 66.7% SC",
+        "active_ingredient": "Mancozeb (protectant) / Cymoxanil (locally systemic) + Mancozeb / Fluopicolide + Propamocarb (systemic)",
+        "dosage_per_liter": "Mancozeb: 2.0 - 2.5 g  |  Cymoxanil+Mancozeb: 2.0 - 2.5 g  |  Fluopicolide+Propamocarb: 1.5 - 2.0 ml",
+        "dosage_per_20l_tank": "Mancozeb: 40 - 50 g  |  Cymoxanil+Mancozeb: 40 - 50 g  |  Fluopicolide+Propamocarb: 30 - 40 ml",
+        "water_per_kanal_liters": 12.5,
+        "water_per_acre_liters": 100.0,
+        "spray_sequence": [
+            "Step 1: IMMEDIATE action - downy mildew spreads rapidly in cool, humid conditions; destroy severely infected leaves",
+            "Step 2: Apply protectant + systemic mix - Mancozeb 75% WP (2.5 g/L) + Cymoxanil 8%+Mancozeb 64% WP (2.5 g/L) OR Fluopicolide+Propamocarb SC (2 ml/L)",
+            "Step 3: Spray UNDERSIDES of leaves thoroughly - downy mildew sporulates on lower surface (purple-gray fuzz)",
+            "Step 4: Apply in early morning (6-8 AM) before dew dries; ensure complete canopy coverage",
+            "Step 5: Repeat at 5-7 day intervals under high disease pressure; alternate FRAC groups (M3, 27, 43+28)",
+            "Step 6: Add silicone-based surfactant for better under-leaf coverage and rainfastness",
+        ],
+        "spray_interval_days": 7,
+        "best_spray_time": "Early Morning (6-8 AM), before dew evaporates",
+        "organic_alternative": "Copper hydroxide (2 g/L) + Potassium phosphite (3 ml/L) + Neem oil (3 ml/L); apply preventively",
+        "prevention_rules": [
+            "Plant downy mildew-resistant cucurbit varieties (many hybrid cucumbers/melons have resistance)",
+            "Avoid overhead irrigation - use drip only; water early morning so foliage dries quickly",
+            "Wide row spacing (1.5-2 m) and trellising for maximum air circulation",
+            "Remove and destroy infected leaves immediately (rogueing)",
+            "Apply preventive Mancozeb or Copper at first sign of cool (10-20°C), humid (>85% RH) weather",
+            "Control weeds - many cucurbit weeds harbor downy mildew",
+        ],
+    },
+    "cucurbit_leaf_curl": {
+        "category": "Cucurbit Leaf Curl Virus (Whitefly-Transmitted)",
+        "chemical_formula": "Imidacloprid 17.8% SL / Thiamethoxam 25% WG / Dinotefuran 20% SG (for vector control only)",
+        "active_ingredient": "Imidacloprid / Thiamethoxam / Dinotefuran (neonicotinoids - whitefly vector control)",
+        "dosage_per_liter": "Imidacloprid: 0.3 - 0.5 ml  |  Thiamethoxam: 0.2 - 0.4 g  |  Dinotefuran: 0.5 - 1.0 g",
+        "dosage_per_20l_tank": "Imidacloprid: 6 - 10 ml  |  Thiamethoxam: 4 - 8 g  |  Dinotefuran: 10 - 20 g",
+        "water_per_kanal_liters": 12.5,
+        "water_per_acre_liters": 100.0,
+        "spray_sequence": [
+            "Step 1: IMMEDIATELY uproot and destroy (burn) all virus-infected plants - NO CURE EXISTS for viral infection",
+            "Step 2: Apply neonicotinoid for whitefly vector control - Imidacloprid 17.8% SL (0.5 ml/L) OR Thiamethoxam 25% WG (0.4 g/L) OR Dinotefuran 20% SG (1 g/L)",
+            "Step 3: SPRAY UNDERSIDES of leaves thoroughly - whiteflies feed and lay eggs on lower surfaces",
+            "Step 4: Apply in early morning (6-8 AM) before whitefly flight activity peaks",
+            "Step 5: Repeat vector control spray every 7-10 days; rotate MOA groups (4A, 4C) to prevent resistance",
+            "Step 6: Install yellow sticky traps (1 trap/50 sq m) + reflective silver mulch + insect-proof net (40-50 mesh) for nursery",
+        ],
+        "spray_interval_days": 10,
+        "best_spray_time": "Early Morning (6-8 AM), before whitefly flight",
+        "organic_alternative": "Neem oil (5 ml/L) + Insecticidal soap (2 ml/L) + Yellow sticky traps + Reflective mulch + Beauveria bassiana (2 g/L)",
+        "prevention_rules": [
+            "Use virus-resistant/tolerant cucurbit varieties (many hybrids available)",
+            "Control weeds aggressively - many harbor viruses and whiteflies",
+            "Use insect-proof nets (40-50 mesh) for seedlings and early crop protection",
+            "Remove infected plants immediately (rogueing) - do not compost",
+            "Rotate with non-cucurbit crops; avoid sequential cucurbit plantings",
+            "Monitor whitefly populations with yellow sticky traps; treat at threshold (2-3 adults/leaf)",
+        ],
+    },
+    "cucurbit_mosaic_virus": {
+        "category": "Cucurbit Mosaic Virus (Aphid-Transmitted / Mechanical)",
+        "chemical_formula": "Imidacloprid 17.8% SL / Acetamiprid 20% SP / Flonicamid 50% WG (for aphid vector control only)",
+        "active_ingredient": "Imidacloprid / Acetamiprid / Flonicamid (aphid control - non-neonicotinoid option: Flonicamid)",
+        "dosage_per_liter": "Imidacloprid: 0.3 - 0.5 ml  |  Acetamiprid: 0.2 - 0.3 g  |  Flonicamid: 0.15 - 0.2 g",
+        "dosage_per_20l_tank": "Imidacloprid: 6 - 10 ml  |  Acetamiprid: 4 - 6 g  |  Flonicamid: 3 - 4 g",
+        "water_per_kanal_liters": 12.5,
+        "water_per_acre_liters": 100.0,
+        "spray_sequence": [
+            "Step 1: IMMEDIATELY remove and destroy (burn) all mosaic-infected plants - NO CURE for viral infection",
+            "Step 2: Control aphid vectors - Imidacloprid 17.8% SL (0.5 ml/L) OR Acetamiprid 20% SP (0.3 g/L) OR Flonicamid 50% WG (0.2 g/L) - Flonicamid preferred for pollinator safety",
+            "Step 3: Spray entire plant thoroughly, focusing on growing points and leaf undersides where aphids colonize",
+            "Step 4: Apply in early morning (6-8 AM) or late evening when aphids are less active",
+            "Step 5: Repeat aphid control every 10-14 days; rotate insecticide groups (4A, 4C, 29)",
+            "Step 6: Disinfect tools with 10% bleach or milk (1:10) between plants - mosaic viruses spread mechanically",
+        ],
+        "spray_interval_days": 10,
+        "best_spray_time": "Early Morning (6-8 AM) or Late Evening (5-7 PM)",
+        "organic_alternative": "Neem oil (5 ml/L) + Insecticidal soap (2 ml/L) + Mineral oil (10 ml/L) + Reflective mulch + Aphidius parasitic wasps (biocontrol)",
+        "prevention_rules": [
+            "Plant mosaic-resistant cucurbit varieties",
+            "Control aphid host weeds (sowthistle, mustard, lambsquarters) in and around fields",
+            "Use reflective silver mulch to repel aphids during early growth",
+            "Avoid mechanical transmission - disinfect tools, hands, clothing between plants",
+            "Use virus-free certified seed; some mosaic viruses are seed-borne",
+            "Separate new plantings from older infected crops (spatial isolation)",
+        ],
+    },
+    "cucurbit_healthy": {
+        "category": "Healthy Cucurbit",
+        "chemical_formula": None,
+        "active_ingredient": None,
+        "dosage_per_liter": "0 g / 0 ml",
+        "dosage_per_20l_tank": "0 g / 0 ml",
+        "water_per_kanal_liters": 12.5,
+        "water_per_acre_liters": 100.0,
+        "spray_sequence": [
+            "No spray required - cucurbit plant is healthy",
+            "Continue routine monitoring for early disease/pest detection",
+            "Maintain balanced nutrition and proper watering (drip preferred)",
+            "Apply preventive Trichoderma or Pseudomonas soil treatment for root health",
+        ],
+        "spray_interval_days": 0,
+        "best_spray_time": "N/A",
+        "organic_alternative": "Compost tea, neem cake, balanced organic NPK, Trichoderma harzianum soil drench",
+        "prevention_rules": [
+            "Weekly scouting for downy mildew, powdery mildew, viruses, and insect pests",
+            "Trellis vines for air circulation and reduced leaf wetness",
+            "Morning-only drip irrigation - avoid wetting foliage",
+            "Crop rotation with non-cucurbit crops every season",
+            "Use resistant varieties and virus-free certified seeds",
+        ],
+    },
 }
 
 
 def get_disease_key(disease_label: str) -> str:
     label_lower = disease_label.lower()
+    
+    # Crop-specific mappings (check these first for precise advisory)
+    if "wheat" in label_lower:
+        if "rust" in label_lower:
+            return "wheat_rust"
+        elif "blast" in label_lower or "fusarium" in label_lower or "head_blight" in label_lower or "leaf_blight" in label_lower:
+            return "wheat_blight"
+        elif "mildew" in label_lower:
+            return "wheat_mildew"
+        elif "healthy" in label_lower:
+            return "healthy"
+    elif "okra" in label_lower:
+        if "fresh" in label_lower or "healthy" in label_lower:
+            return "okra_healthy"
+        elif "diseased" in label_lower:
+            return "okra_diseased"
+    elif "cucurbit" in label_lower:
+        if "downy" in label_lower and "mildew" in label_lower:
+            return "cucurbit_downy_mildew"
+        elif "leaf_curl" in label_lower or "curl" in label_lower:
+            return "cucurbit_leaf_curl"
+        elif "mosaic" in label_lower or "virus" in label_lower:
+            return "cucurbit_mosaic_virus"
+        elif "healthy" in label_lower:
+            return "cucurbit_healthy"
+    
+    # Generic fallback mappings
     if "healthy" in label_lower:
         return "healthy"
     elif "blight" in label_lower:
@@ -532,7 +804,7 @@ with tab1:
             try:
                 raw_img = Image.open(image_source)
                 processed_img = ImageOps.exif_transpose(raw_img).convert("RGB")
-                st.image(processed_img, caption="Verified Leaf Image", use_column_width=True)
+                st.image(processed_img, caption="Verified Leaf Image", width="stretch")
 
                 # Compute image hash for duplicate detection
                 import hashlib
