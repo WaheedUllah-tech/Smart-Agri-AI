@@ -84,6 +84,11 @@ if "diagnosis_history" not in st.session_state:
 
 if "uploader_key" not in st.session_state:
     st.session_state.uploader_key = 0
+# Ensure uploader_key is always int (defensive: session_state may persist as str across runs)
+try:
+    st.session_state.uploader_key = int(st.session_state.uploader_key)
+except (ValueError, TypeError):
+    st.session_state.uploader_key = 0
 
 if "last_image_hash" not in st.session_state:
     st.session_state.last_image_hash = None
@@ -819,7 +824,11 @@ with tab1:
 
                 # Clear / Scan New Leaf button
                 if st.button("🧹 Clear Image / Scan New Leaf", type="secondary", use_container_width=False):
-                    st.session_state.uploader_key += 1
+                    # Ensure uploader_key is int before increment
+                    try:
+                        st.session_state.uploader_key = int(st.session_state.uploader_key) + 1
+                    except (ValueError, TypeError):
+                        st.session_state.uploader_key = 1
                     st.session_state.last_image_hash = None
                     st.rerun()
             except Exception as e:
@@ -933,7 +942,9 @@ with tab1:
 
                     record_key = f"{plant_name}_{condition_name}_{round(top_conf, 2)}"
                     # Only log to history if this is a new image (not a widget rerun)
-                    if current_image_hash and current_image_hash != st.session_state.last_image_hash:
+                    # Defensive: ensure both are strings for comparison, handle None explicitly
+                    last_hash = st.session_state.last_image_hash
+                    if current_image_hash and isinstance(current_image_hash, str) and current_image_hash != (last_hash if isinstance(last_hash, str) else ""):
                         st.session_state.last_image_hash = current_image_hash
                         if not st.session_state.diagnosis_history or st.session_state.diagnosis_history[-1]["id"] != record_key:
                             st.session_state.diagnosis_history.append(
@@ -981,12 +992,25 @@ with tab2:
                     response = requests.get(api_url, timeout=5)
                     response.raise_for_status()
                     data = response.json()
-                    
-                    temp = float(data.get("temperature", sb_temp))
-                    humidity = int(data.get("humidity", sb_humidity))
-                    moisture = int(data.get("soil_moisture", sb_moisture))
-                    ph = float(data.get("soil_ph", sb_ph))
-                    
+
+                    # Robust type conversion with fallbacks to sidebar values
+                    def safe_float(val, fallback):
+                        try:
+                            return float(val)
+                        except (ValueError, TypeError):
+                            return fallback
+
+                    def safe_int(val, fallback):
+                        try:
+                            return int(float(val))  # handles "68.0" strings too
+                        except (ValueError, TypeError):
+                            return fallback
+
+                    temp = safe_float(data.get("temperature"), sb_temp)
+                    humidity = safe_int(data.get("humidity"), sb_humidity)
+                    moisture = safe_int(data.get("soil_moisture"), sb_moisture)
+                    ph = safe_float(data.get("soil_ph"), sb_ph)
+
                     st.success(f"✅ Live data received at {datetime.now().strftime('%H:%M:%S')}")
                     st.json(data)
                 except requests.exceptions.Timeout:
