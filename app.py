@@ -925,7 +925,14 @@ with tab1:
                 processed_img = safe_exif_transpose(raw_img)
 
                 processed_img = processed_img.convert("RGB")
-                st.image(processed_img, caption="Verified Leaf Image", use_container_width=True)
+                # Version-safe st.image: try use_container_width, fall back to width, then plain
+                try:
+                    st.image(processed_img, caption="Verified Leaf Image", use_container_width=True)
+                except TypeError:
+                    try:
+                        st.image(processed_img, caption="Verified Leaf Image", width="stretch")
+                    except TypeError:
+                        st.image(processed_img, caption="Verified Leaf Image")
 
                 img_buf = io.BytesIO()
                 processed_img.save(img_buf, format="JPEG")
@@ -970,6 +977,29 @@ with tab1:
                     m3.metric("Confidence", f"{top_conf:.2f}%")
 
                     treatment_info = get_detailed_treatment(top_label)
+
+                    # Save to diagnosis history immediately after successful prediction
+                    # so it persists even if subsequent display/advisory code fails
+                    try:
+                        record_key = f"{plant_name}_{condition_name}_{round(top_conf, 2)}"
+                        last_hash = st.session_state.last_image_hash
+                        if current_image_hash and isinstance(current_image_hash, str) and current_image_hash != (last_hash if isinstance(last_hash, str) else ""):
+                            st.session_state.last_image_hash = current_image_hash
+                            if not st.session_state.diagnosis_history or st.session_state.diagnosis_history[-1]["id"] != record_key:
+                                st.session_state.diagnosis_history.append(
+                                    {
+                                        "id": record_key,
+                                        "Time": datetime.now().strftime("%H:%M:%S"),
+                                        "Plant": plant_name,
+                                        "Condition": condition_name,
+                                        "Confidence (%)": round(top_conf, 2),
+                                        "Severity": treatment_info["severity"],
+                                    }
+                                )
+                    except Exception:
+                        # Swallow history errors silently — they must never block the UI
+                        pass
+
                     st.markdown(f"**Category:** `{treatment_info['status']}` | **Severity:** `{treatment_info['severity']}`")
 
                     with st.expander("Treatment & Prevention Protocol", expanded=True):
@@ -1050,23 +1080,6 @@ with tab1:
                         "text/plain",
                     )
 
-                    record_key = f"{plant_name}_{condition_name}_{round(top_conf, 2)}"
-                    # Only log to history if this is a new image (not a widget rerun)
-                    # Defensive: ensure both are strings for comparison, handle None explicitly
-                    last_hash = st.session_state.last_image_hash
-                    if current_image_hash and isinstance(current_image_hash, str) and current_image_hash != (last_hash if isinstance(last_hash, str) else ""):
-                        st.session_state.last_image_hash = current_image_hash
-                        if not st.session_state.diagnosis_history or st.session_state.diagnosis_history[-1]["id"] != record_key:
-                            st.session_state.diagnosis_history.append(
-                                {
-                                    "id": record_key,
-                                    "Time": datetime.now().strftime("%H:%M:%S"),
-                                    "Plant": plant_name,
-                                    "Condition": condition_name,
-                                    "Confidence (%)": round(top_conf, 2),
-                                    "Severity": treatment_info["severity"],
-                                }
-                            )
             except Exception as err:
                 st.error(f"Prediction Error: {err}")
         else:
