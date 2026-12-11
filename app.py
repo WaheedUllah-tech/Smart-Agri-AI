@@ -1,3 +1,4 @@
+import hashlib
 import streamlit as st
 import numpy as np
 import json
@@ -7,6 +8,94 @@ import requests
 from datetime import datetime
 from pathlib import Path
 from PIL import Image, ImageOps
+
+# Safe EXIF transpose that handles str/int comparison errors in PIL's EXIF parsing
+
+
+def safe_exif_transpose(img: Image.Image) -> Image.Image:
+    """
+    Apply EXIF orientation transpose with full error handling.
+    PIL's ImageOps.exif_transpose can raise TypeError: '<=' not supported between
+    instances of 'str' and 'int' if EXIF orientation tag is malformed (string instead of int).
+    """
+    try:
+        return ImageOps.exif_transpose(img)
+    except Exception:
+        # Fallback: manual EXIF orientation handling if the built-in fails
+        try:
+            exif = img.getexif()
+            if exif:
+                # Orientation tag is 274 (0x0112)
+                orientation = exif.get(274)
+                if orientation is not None:
+                    # Ensure orientation is int
+                    try:
+                        orientation = int(orientation)
+                    except (ValueError, TypeError):
+                        orientation = 1
+                    # Apply transpose based on orientation value
+                    if orientation == 2:
+                        return img.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+                    elif orientation == 3:
+                        return img.transpose(Image.Transpose.ROTATE_180)
+                    elif orientation == 4:
+                        return img.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+                    elif orientation == 5:
+                        return img.transpose(Image.Transpose.FLIP_LEFT_RIGHT).transpose(Image.Transpose.ROTATE_90)
+                    elif orientation == 6:
+                        return img.transpose(Image.Transpose.ROTATE_270)
+                    elif orientation == 7:
+                        return img.transpose(Image.Transpose.FLIP_LEFT_RIGHT).transpose(Image.Transpose.ROTATE_270)
+                    elif orientation == 8:
+                        return img.transpose(Image.Transpose.ROTATE_90)
+        except Exception:
+            pass
+        # If all else fails, return original image
+        return img
+
+
+def safe_image_open(image_source) -> Image.Image | None:
+    """
+    Safely open an image from Streamlit's file_uploader or camera_input.
+    Handles various input types (BytesIO, UploadedFile, path-like) and validates the result.
+    """
+    try:
+        img = Image.open(image_source)
+        # Force load to verify it's a valid image and catch corruption early
+        img.load()
+        # Verify image has valid dimensions
+        try:
+            w, h = img.size
+            w = int(w)
+            h = int(h)
+            if w <= 0 or h <= 0:
+                return None
+        except (ValueError, TypeError, AttributeError):
+            return None
+        return img
+    except Exception:
+        return None
+
+
+def safe_image_resize(img: Image.Image, size: tuple[int, int]) -> Image.Image | None:
+    """Safely resize an image with error handling."""
+    try:
+        # Ensure size components are ints
+        safe_size = (int(size[0]), int(size[1]))
+        return img.resize(safe_size, Image.Resampling.LANCZOS)
+    except Exception:
+        return None
+
+
+def safe_image_hash(img: Image.Image) -> str | None:
+    """Safely compute MD5 hash of image bytes."""
+    try:
+        img_bytes = img.tobytes()
+        import hashlib
+        return hashlib.md5(img_bytes).hexdigest()
+    except Exception:
+        return None
+
 
 st.set_page_config(
     page_title="Smart Agri AI | Disease Detection & IoT Monitor",
@@ -503,7 +592,7 @@ DISEASE_ADVISORY = {
 
 def get_disease_key(disease_label: str) -> str:
     label_lower = disease_label.lower()
-    
+
     # Crop-specific mappings (check these first for precise advisory)
     if "wheat" in label_lower:
         if "rust" in label_lower:
@@ -528,7 +617,7 @@ def get_disease_key(disease_label: str) -> str:
             return "cucurbit_mosaic_virus"
         elif "healthy" in label_lower:
             return "cucurbit_healthy"
-    
+
     # Generic fallback mappings
     if "healthy" in label_lower:
         return "healthy"
@@ -616,21 +705,27 @@ def analyze_environment(temp: float, humidity: int, soil_moisture: int, soil_ph:
 
     if moisture < 30:
         risk_score += 15
-        alerts.append(("warning", "💧 Low Soil Moisture (<30%): Crop water stress detected. Activate drip irrigation immediately."))
+        alerts.append(
+            ("warning", "💧 Low Soil Moisture (<30%): Crop water stress detected. Activate drip irrigation immediately."))
     elif moisture > 78:
         risk_score += 20
-        alerts.append(("error", "🌊 Waterlogging / Root Rot Risk (>78%): Excess soil moisture suffocates roots. Stop irrigation and improve drainage."))
+        alerts.append(
+            ("error", "🌊 Waterlogging / Root Rot Risk (>78%): Excess soil moisture suffocates roots. Stop irrigation and improve drainage."))
     else:
-        alerts.append(("success", "🌱 Ideal Soil Moisture (30-78%): Optimal water availability for roots."))
+        alerts.append(
+            ("success", "🌱 Ideal Soil Moisture (30-78%): Optimal water availability for roots."))
 
     if soil_ph < 5.8:
         risk_score += 10
-        alerts.append(("warning", f"⚗️ Acidic Soil (pH {soil_ph}): Nutrient lockup possible (P, Ca, Mg). Apply agricultural lime at 2-3 tons/acre."))
+        alerts.append(
+            ("warning", f"⚗️ Acidic Soil (pH {soil_ph}): Nutrient lockup possible (P, Ca, Mg). Apply agricultural lime at 2-3 tons/acre."))
     elif soil_ph > 7.5:
         risk_score += 10
-        alerts.append(("warning", f"⚗️ Alkaline Soil (pH {soil_ph}): Iron/Zinc/Manganese deficiency risk. Add organic compost, elemental sulfur, or chelated micronutrients."))
+        alerts.append(
+            ("warning", f"⚗️ Alkaline Soil (pH {soil_ph}): Iron/Zinc/Manganese deficiency risk. Add organic compost, elemental sulfur, or chelated micronutrients."))
     else:
-        alerts.append(("success", f"⚗️ Optimal Soil pH ({soil_ph}): Balanced range (5.8-7.5) for nutrient absorption."))
+        alerts.append(
+            ("success", f"⚗️ Optimal Soil pH ({soil_ph}): Balanced range (5.8-7.5) for nutrient absorption."))
 
     return min(risk_score, 100), alerts
 
@@ -645,7 +740,7 @@ def calculate_area_requirements(advisory: dict, area_choice: str) -> dict:
     kanals = area_map.get(area_choice, 1)
     water_liters = kanals * advisory["water_per_kanal_liters"]
     tanks_20l = water_liters / 20.0
-    
+
     if advisory["dosage_per_20l_tank"] == "0 g / 0 ml":
         total_chemical = "0 g / 0 ml"
     else:
@@ -662,12 +757,13 @@ def calculate_area_requirements(advisory: dict, area_choice: str) -> dict:
                 else:
                     total_chemical = f"{total_g:.1f} g"
             else:
-                ml_per_tank = float(advisory["dosage_per_20l_tank"].split("ml")[0].split("-")[-1].strip())
+                ml_per_tank = float(advisory["dosage_per_20l_tank"].split("ml")[
+                                    0].split("-")[-1].strip())
                 total_ml = ml_per_tank * tanks_20l
                 total_chemical = f"{total_ml:.1f} ml"
         except:
             total_chemical = "Calculate manually"
-    
+
     return {
         "kanals": kanals,
         "total_water_liters": water_liters,
@@ -688,23 +784,29 @@ def format_advisory_english(advisory: dict, area_calc: dict, disease_label: str)
     if advisory["chemical_formula"]:
         lines.append(f"Chemical Formula: {advisory['chemical_formula']}")
         lines.append(f"Active Ingredient: {advisory['active_ingredient']}")
-        lines.append(f"Dosage per 1 Liter Water: {advisory['dosage_per_liter']}")
-        lines.append(f"Dosage per 20L Knapsack Tank: {advisory['dosage_per_20l_tank']}")
+        lines.append(
+            f"Dosage per 1 Liter Water: {advisory['dosage_per_liter']}")
+        lines.append(
+            f"Dosage per 20L Knapsack Tank: {advisory['dosage_per_20l_tank']}")
     else:
         lines.append("No chemical spray required - Plant is Healthy")
     lines.append("")
     lines.append("── AREA CALCULATION ──")
-    lines.append(f"Selected Area: {area_calc['kanals']} Kanal ({area_calc['total_water_liters']:.1f} Liters water)")
-    lines.append(f"Number of 20L Tanks Required: {area_calc['tanks_20l']:.1f} tanks")
+    lines.append(
+        f"Selected Area: {area_calc['kanals']} Kanal ({area_calc['total_water_liters']:.1f} Liters water)")
+    lines.append(
+        f"Number of 20L Tanks Required: {area_calc['tanks_20l']:.1f} tanks")
     lines.append(f"Total Chemical Quantity: {area_calc['total_chemical']}")
     lines.append(f"Water per Kanal: {advisory['water_per_kanal_liters']} L")
-    lines.append(f"Water per Acre (8 Kanal): {advisory['water_per_acre_liters']} L (5 tanks × 20L)")
+    lines.append(
+        f"Water per Acre (8 Kanal): {advisory['water_per_acre_liters']} L (5 tanks × 20L)")
     lines.append("")
     lines.append("── SPRAY SEQUENCE & INTERVAL ──")
     for i, step in enumerate(advisory["spray_sequence"], 1):
         lines.append(f"{step}")
     lines.append(f"")
-    lines.append(f"Spray Interval: Every {advisory['spray_interval_days']} days")
+    lines.append(
+        f"Spray Interval: Every {advisory['spray_interval_days']} days")
     lines.append(f"Best Time of Day: {advisory['best_spray_time']}")
     lines.append("")
     lines.append("── ORGANIC ALTERNATIVE ──")
@@ -732,17 +834,22 @@ def format_advisory_urdu(advisory: dict, area_calc: dict, disease_label: str) ->
     if advisory["chemical_formula"]:
         lines.append(f"کیمیکل فارمولا: {advisory['chemical_formula']}")
         lines.append(f"فعال اجزاء: {advisory['active_ingredient']}")
-        lines.append(f"ہر 1 لیٹر پانی میں مقدار: {advisory['dosage_per_liter']}")
-        lines.append(f"20 لیٹر کینپسٹ ٹینک میں مقدار: {advisory['dosage_per_20l_tank']}")
+        lines.append(
+            f"ہر 1 لیٹر پانی میں مقدار: {advisory['dosage_per_liter']}")
+        lines.append(
+            f"20 لیٹر کینپسٹ ٹینک میں مقدار: {advisory['dosage_per_20l_tank']}")
     else:
         lines.append("کوئی کیمیکل سپرے درکار نہیں - پودہ صحت مند ہے")
     lines.append("")
     lines.append("── رقبے کا حساب ──")
-    lines.append(f"منتخب رقبہ: {area_calc['kanals']} کانال ({area_calc['total_water_liters']:.1f} لیٹر پانی)")
-    lines.append(f"درکار 20 لیٹر ٹینکوں کی تعداد: {area_calc['tanks_20l']:.1f} ٹینک")
+    lines.append(
+        f"منتخب رقبہ: {area_calc['kanals']} کانال ({area_calc['total_water_liters']:.1f} لیٹر پانی)")
+    lines.append(
+        f"درکار 20 لیٹر ٹینکوں کی تعداد: {area_calc['tanks_20l']:.1f} ٹینک")
     lines.append(f"کل کیمکلی مقدار: {area_calc['total_chemical']}")
     lines.append(f"ہر کانال پانی: {advisory['water_per_kanal_liters']} لیٹر")
-    lines.append(f"ایک ایکڑ (8 کانال): {advisory['water_per_acre_liters']} لیٹر (5 ٹینک × 20لیٹر)")
+    lines.append(
+        f"ایک ایکڑ (8 کانال): {advisory['water_per_acre_liters']} لیٹر (5 ٹینک × 20لیٹر)")
     lines.append("")
     lines.append("── سپرے کا طریقہ اور وقفہ ──")
     for i, step in enumerate(advisory["spray_sequence"], 1):
@@ -796,35 +903,36 @@ with tab1:
     col1, col2 = st.columns([1, 1.2], gap="large")
     with col1:
         st.subheader("1. Input Leaf Image")
-        input_mode = st.radio("Capture Method:", ["Upload Leaf Photo", "Live Camera"], horizontal=True)
+        input_mode = st.radio("Capture Method:", [
+                              "Upload Leaf Photo", "Live Camera"], horizontal=True)
         image_source = None
         if input_mode == "Upload Leaf Photo":
-            image_source = st.file_uploader("Upload leaf image (JPG, PNG, WEBP)", type=["jpg", "jpeg", "png", "webp"], key=f"file_uploader_{st.session_state.uploader_key}")
+            image_source = st.file_uploader("Upload leaf image (JPG, PNG, WEBP)", type=[
+                                            "jpg", "jpeg", "png", "webp"], key=f"file_uploader_{st.session_state.uploader_key}")
         else:
-            image_source = st.camera_input("Take a photo of the leaf", key=f"camera_input_{st.session_state.uploader_key}")
+            image_source = st.camera_input(
+                "Take a photo of the leaf", key=f"camera_input_{st.session_state.uploader_key}")
 
         processed_img = None
         current_image_hash = None
         if image_source is not None:
             try:
-                raw_img = Image.open(image_source)
-                # Try to fix orientation, but if there's an error, just use the image as is
-                try:
-                    processed_img = ImageOps.exif_transpose(raw_img)
-                except Exception:
-                    # If exif_transpose fails, use raw_img without orientation correction
-                    processed_img = raw_img
-                processed_img = processed_img.convert("RGB")
-                st.image(processed_img, caption="Verified Leaf Image", width="stretch")
+                raw_img = safe_image_open(image_source)
+                if raw_img is None:
+                    raise ValueError("Failed to open or validate image")
 
-                # Compute image hash for duplicate detection
-                import hashlib
-                img_bytes = raw_img.tobytes()
-                current_image_hash = hashlib.md5(img_bytes).hexdigest()
+                # Safe EXIF transpose with full str/int error handling
+                processed_img = safe_exif_transpose(raw_img)
+
+                processed_img = processed_img.convert("RGB")
+                st.image(processed_img, caption="Verified Leaf Image", use_container_width=True)
+
+                img_buf = io.BytesIO()
+                processed_img.save(img_buf, format="JPEG")
+                current_image_hash = hashlib.md5(img_buf.getvalue()).hexdigest()
 
                 # Clear / Scan New Leaf button
                 if st.button("🧹 Clear Image / Scan New Leaf", type="secondary", use_container_width=False):
-                    # Ensure uploader_key is int before increment
                     try:
                         st.session_state.uploader_key = int(st.session_state.uploader_key) + 1
                     except (ValueError, TypeError):
@@ -840,7 +948,9 @@ with tab1:
             try:
                 model, class_names = load_ai_assets()
                 with st.spinner("Analyzing leaf..."):
-                    img_resized = processed_img.resize((224, 224), Image.Resampling.LANCZOS)
+                    img_resized = safe_image_resize(processed_img, (224, 224))
+                    if img_resized is None:
+                        raise ValueError("Failed to resize image for model input")
                     img_array = np.asarray(img_resized, dtype=np.float32)
                     img_batch = np.expand_dims(img_array, axis=0)
 
